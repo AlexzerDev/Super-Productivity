@@ -1,0 +1,12 @@
+<div
+  class="days"
+  cdkDropListGroup
+  cdkScrollable
+>
+  @for (day of days(); track day.dayDate) {
+    <planner-day
+      class="week-card"
+      [day]="day"
+    ></planner-day>
+  }
+</div>

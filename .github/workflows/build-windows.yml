@@ -1,0 +1,52 @@
+# Standalone, secret-free Windows build for a personal fork/repo.
+# Put this file at .github/workflows/build-windows.yml
+# Run it from the repo's "Actions" tab -> "Build Windows" -> "Run workflow".
+name: Build Windows
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # No code signing in a personal build.
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      # Same workaround the upstream project uses for git+https npm deps.
+      - name: Use HTTPS for git dependencies
+        shell: bash
+        run: git config --global url."https://github.com/".insteadOf ssh://git@github.com/
+
+      # nx's Windows binary is skipped by npm's optional-dep bug, so install it
+      # explicitly (mirrors upstream's build workflow).
+      - name: Install npm packages
+        shell: bash
+        run: npm install @nx/nx-win32-x64-msvc && npm i
+
+      # Lint is skipped on purpose so a style nit can't block a personal build;
+      # run `npm run lint` locally before committing.
+      - name: Build frontend and Electron code
+        shell: bash
+        run: npm run buildFrontend:prod:es6 && npm run electron:build
+
+      - name: Package installer + portable exe (x64)
+        shell: bash
+        run: npx electron-builder --win nsis portable --x64 --publish never
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuperProductivity-WeekBoard-win-x64
+          path: .tmp/app-builds/*.exe
+          if-no-files-found: error

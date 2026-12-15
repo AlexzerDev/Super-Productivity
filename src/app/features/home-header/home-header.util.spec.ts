@@ -1,30 +1,4 @@
-import {
-  getGreetingPeriod,
-  getNextCalendarEvent,
-  parseQuotes,
-  pickQuoteForDay,
-} from './home-header.util';
-import {
-  ScheduleCalendarMapEntry,
-  ScheduleFromCalendarEvent,
-} from '../schedule/schedule.model';
-
-const HOUR = 60 * 60 * 1000;
-
-const ev = (
-  id: string,
-  start: number,
-  duration: number,
-  extra: Partial<ScheduleFromCalendarEvent> = {},
-): ScheduleFromCalendarEvent => ({
-  id,
-  calProviderId: 'p',
-  title: id,
-  start,
-  duration,
-  issueProviderKey: 'ICAL',
-  ...extra,
-});
+import { chooseSessionQuote, getGreetingPeriod, parseQuotes } from './home-header.util';
 
 describe('home-header util', () => {
   describe('getGreetingPeriod()', () => {
@@ -53,55 +27,35 @@ describe('home-header util', () => {
     });
   });
 
-  describe('pickQuoteForDay()', () => {
+  describe('chooseSessionQuote()', () => {
+    const quotes = ['a', 'b', 'c'];
+
     it('returns an empty string without quotes', () => {
-      expect(pickQuoteForDay([], '2026-12-15')).toBe('');
+      expect(chooseSessionQuote([], null, null)).toBe('');
     });
 
-    it('is stable for the same day and always one of the quotes', () => {
-      const quotes = ['a', 'b', 'c'];
-      const first = pickQuoteForDay(quotes, '2026-12-15');
-      expect(pickQuoteForDay(quotes, '2026-12-15')).toBe(first);
-      expect(quotes).toContain(first);
+    it('keeps the current quote while it is still in the list', () => {
+      expect(chooseSessionQuote(quotes, 'b', 'a', () => 0)).toBe('b');
     });
 
-    it('returns the only quote when there is one', () => {
-      expect(pickQuoteForDay(['only'], '2026-12-16')).toBe('only');
-    });
-  });
-
-  describe('getNextCalendarEvent()', () => {
-    const now = 1_000 * HOUR;
-
-    it('returns null without events', () => {
-      expect(getNextCalendarEvent([], now)).toBeNull();
-      expect(getNextCalendarEvent([{ items: [] }], now)).toBeNull();
+    it('picks a new one when the current quote was removed', () => {
+      expect(chooseSessionQuote(['x', 'y'], 'gone', null, () => 0)).toBe('x');
     });
 
-    it('picks the earliest event that has not ended, across providers', () => {
-      const entries: ScheduleCalendarMapEntry[] = [
-        { items: [ev('later', now + 5 * HOUR, HOUR)] },
-        { items: [ev('sooner', now + HOUR, HOUR), ev('past', now - 3 * HOUR, HOUR)] },
-      ];
-      expect(getNextCalendarEvent(entries, now)?.id).toBe('sooner');
+    it('avoids the quote of the previous start', () => {
+      expect(chooseSessionQuote(quotes, null, 'a', () => 0)).toBe('b');
+      expect(chooseSessionQuote(quotes, null, 'c', () => 0.999)).toBe('b');
     });
 
-    it('keeps a running event', () => {
-      const entries = [{ items: [ev('running', now - HOUR / 2, HOUR)] }];
-      expect(getNextCalendarEvent(entries, now)?.id).toBe('running');
+    it('can pick every other quote across the random range', () => {
+      const picked = new Set(
+        [0, 0.4, 0.99].map((r) => chooseSessionQuote(quotes, null, 'a', () => r)),
+      );
+      expect(picked).toEqual(new Set(['b', 'c']));
     });
 
-    it('skips ended and all-day events', () => {
-      const entries = [
-        {
-          items: [
-            ev('ended', now - 2 * HOUR, HOUR),
-            ev('allday', now + HOUR, 0, { isAllDay: true }),
-            ev('long', now + HOUR, 24 * HOUR),
-          ],
-        },
-      ];
-      expect(getNextCalendarEvent(entries, now)).toBeNull();
+    it('repeats the only quote', () => {
+      expect(chooseSessionQuote(['only'], null, 'only', () => 0.5)).toBe('only');
     });
   });
 });

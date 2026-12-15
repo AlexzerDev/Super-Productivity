@@ -4,18 +4,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs/operators';
 import { timer } from 'rxjs';
 import { T } from '../../t.const';
+import { LS } from '../../core/persistence/storage-keys.const';
 import { GlobalConfigService } from '../config/global-config.service';
-import { CalendarIntegrationService } from '../calendar-integration/calendar-integration.service';
-import { PlannerCalendarEventComponent } from '../planner/planner-calendar-event/planner-calendar-event.component';
-import { ScheduleCalendarMapEntry } from '../schedule/schedule.model';
-import { DateService } from '../../core/date/date.service';
-import { DateTimeFormatService } from '../../core/date-time-format/date-time-format.service';
 import {
+  chooseSessionQuote,
   getGreetingPeriod,
-  getNextCalendarEvent,
   GreetingPeriod,
   parseQuotes,
-  pickQuoteForDay,
 } from './home-header.util';
 
 const GREETING_KEYS: Record<GreetingPeriod, string> = {
@@ -25,37 +20,46 @@ const GREETING_KEYS: Record<GreetingPeriod, string> = {
   NIGHT: T.HOME_HEADER.GREETING_NIGHT,
 };
 
+// Lives for one app session (module scope, so navigating away and back keeps
+// the same quote). A new app start picks a new one.
+let sessionQuote: string | null = null;
+
+const readLastQuote = (): string | null => {
+  try {
+    return localStorage.getItem(LS.HOME_LAST_QUOTE);
+  } catch {
+    return null;
+  }
+};
+
+const rememberQuote = (quote: string): void => {
+  try {
+    localStorage.setItem(LS.HOME_LAST_QUOTE, quote);
+  } catch {
+    // storage unavailable: the quote may repeat on the next start, nothing else
+  }
+};
+
 /**
- * Greeting (with the user's name), a quote of the day, today's date and the
- * next upcoming calendar event. Shown at the top of the Today view.
+ * Greeting (with the user's name) and a quote, centered at the top of the
+ * Today view. The quote is random per app start.
  */
 @Component({
   selector: 'home-header',
   templateUrl: './home-header.component.html',
   styleUrl: './home-header.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [PlannerCalendarEventComponent, TranslatePipe],
+  imports: [TranslatePipe],
 })
 export class HomeHeaderComponent {
   private _configService = inject(GlobalConfigService);
-  private _calendarIntegrationService = inject(CalendarIntegrationService);
-  private _dateService = inject(DateService);
-  private _dateTimeFormatService = inject(DateTimeFormatService);
 
   readonly T = T;
 
-  // Minute tick: keeps greeting, date and "next event" current without
-  // reloading the page.
+  // Minute tick so the greeting follows the time of day (morning → afternoon…).
   private _now = toSignal(
     timer(0, 60 * 1000).pipe(map(() => Date.now())),
     { initialValue: Date.now() },
-  );
-
-  // Calendar events are not in the store; they come live from the calendar
-  // integration (cached + polled), same source as the "Later Today" section.
-  private _calendarEventEntries = toSignal(
-    this._calendarIntegrationService.calendarEvents$,
-    { initialValue: [] as ScheduleCalendarMapEntry[] },
   );
 
   readonly isShow = computed(() => this._configService.misc()?.isShowHomeHeader !== false);
@@ -64,34 +68,17 @@ export class HomeHeaderComponent {
     () => GREETING_KEYS[getGreetingPeriod(new Date(this._now()).getHours())],
   );
 
-  readonly name = computed(() => (this._configService.misc()?.homeGreetingName ?? '').trim());
+  readonly name = computed(() =>
+    (this._configService.misc()?.homeGreetingName ?? '').trim(),
+  );
 
   readonly quote = computed(() => {
-    this._now();
-    return pickQuoteForDay(
-      parseQuotes(this._configService.misc()?.homeQuotes),
-      this._dateService.todayStr(),
-    );
+    const quotes = parseQuotes(this._configService.misc()?.homeQuotes);
+    const chosen = chooseSessionQuote(quotes, sessionQuote, readLastQuote());
+    if (chosen && chosen !== sessionQuote) {
+      sessionQuote = chosen;
+      rememberQuote(chosen);
+    }
+    return chosen;
   });
-
-  private _logicalToday = computed(() => {
-    this._now();
-    return this._dateService.getLogicalTodayDate();
-  });
-
-  readonly weekday = computed(() =>
-    this._logicalToday().toLocaleDateString(this._locale(), { weekday: 'short' }),
-  );
-  readonly dayOfMonth = computed(() => this._logicalToday().getDate());
-  readonly month = computed(() =>
-    this._logicalToday().toLocaleDateString(this._locale(), { month: 'long' }),
-  );
-
-  readonly nextEvent = computed(() =>
-    getNextCalendarEvent(this._calendarEventEntries(), this._now()),
-  );
-
-  private _locale(): string {
-    return this._dateTimeFormatService.currentLocale();
-  }
 }

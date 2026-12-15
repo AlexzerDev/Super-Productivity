@@ -20,6 +20,17 @@ app-root,
   letter-spacing: var(--letter-spacing-normal);
 }
 
+// Custom app font (Settings → Misc). Applied to every element so Material
+// components and dialogs follow it too; icon fonts and code stay untouched.
+html.has-custom-font,
+html.has-custom-font
+  *:not(mat-icon):not(.mat-icon):not(.material-icons):not(.material-symbols-outlined):not(
+    code
+  ):not(pre):not(kbd):not(samp) {
+  /* stylelint-disable-next-line declaration-no-important */
+  font-family: var(--font-custom-stack) !important;
+}
+
 // Tabular figures — opt-in only (avoid applying to non-numeric <time> content)
 .tabular-nums {
   font-variant-numeric: tabular-nums;

@@ -3003,6 +3003,8 @@
       "IS_DARK_MODE": "Dark Mode",
       "IS_DISABLE_ANIMATIONS": "Disable all animations",
       "IS_DISABLE_CELEBRATION": "Disable celebration in daily summary",
+      "APP_FONT_FAMILY": "App font",
+      "APP_FONT_FAMILY_HINT": "Name of a font installed on your computer, e.g. Georgia, Consolas or Comic Sans MS. Several names can be separated by commas. Leave empty for the default font.",
       "HOME_GREETING_NAME": "Name for the greeting",
       "HOME_QUOTES": "Quotes",
       "HOME_QUOTES_HINT": "One quote per line. One of them is shown each day.",
@@ -3234,9 +3236,7 @@
     "GREETING_AFTERNOON": "Good Afternoon",
     "GREETING_EVENING": "Good Evening",
     "GREETING_MORNING": "Good Morning",
-    "GREETING_NIGHT": "Good Night",
-    "NEXT_EVENT": "Next event",
-    "NO_UPCOMING_EVENT": "No upcoming events"
+    "GREETING_NIGHT": "Good Night"
   },
   "MH": {
     "ADD_NEW_TASK": "Add new Task",

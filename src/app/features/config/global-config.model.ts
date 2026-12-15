@@ -36,6 +36,8 @@ export type MiscConfig = Readonly<{
   homeGreetingName?: string;
   /** Quotes for the home header, one per line; one is picked per day. */
   homeQuotes?: string;
+  /** Font family for the whole app (font names, comma separated). Empty means default. */
+  appFontFamily?: string;
   /** Desktop only; absent in older persisted settings, defaults to off. */
   isShowDueTaskBadge?: boolean;
   // Legacy: the local REST API switch is device-local now (Electron main's

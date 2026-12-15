@@ -22,6 +22,14 @@ export const MISC_SETTINGS_FORM_CFG: ConfigFormSection<MiscConfig> = {
       templateOptions: { label: T.GCF.MISC.IS_HIDE_NAV_TASK_COUNT },
     },
     {
+      key: 'appFontFamily',
+      type: 'input',
+      templateOptions: {
+        label: T.GCF.MISC.APP_FONT_FAMILY,
+        description: T.GCF.MISC.APP_FONT_FAMILY_HINT,
+      },
+    },
+    {
       key: 'isShowHomeHeader',
       type: 'checkbox',
       defaultValue: true,

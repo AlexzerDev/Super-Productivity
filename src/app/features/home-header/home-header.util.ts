@@ -1,9 +1,3 @@
-import {
-  isAllDayCalendarEvent,
-  ScheduleCalendarMapEntry,
-  ScheduleFromCalendarEvent,
-} from '../schedule/schedule.model';
-
 export type GreetingPeriod = 'MORNING' | 'AFTERNOON' | 'EVENING' | 'NIGHT';
 
 /** 05–11 morning, 12–16 afternoon, 17–21 evening, 22–04 night. */
@@ -28,39 +22,26 @@ export const parseQuotes = (raw: string | null | undefined): string[] =>
     .filter((line) => line.length > 0);
 
 /**
- * Picks the quote for a given day. The same day always yields the same quote
- * (so it doesn't flicker on re-render), and it changes from day to day.
+ * Chooses the quote to show for this app session.
+ *  - Keeps `current` while it is still in the list, so the quote doesn't change
+ *    while the app is running (only when the user edits it out of the list).
+ *  - Otherwise picks randomly, avoiding `last` (the one shown at the previous
+ *    start) whenever there is more than one quote, so restarts feel different.
  */
-export const pickQuoteForDay = (quotes: string[], dayStr: string): string => {
+export const chooseSessionQuote = (
+  quotes: string[],
+  current: string | null,
+  last: string | null,
+  random: () => number = Math.random,
+): string => {
   if (!quotes.length) {
     return '';
   }
-  let hash = 0;
-  for (let i = 0; i < dayStr.length; i++) {
-    hash = (hash * 31 + dayStr.charCodeAt(i)) >>> 0;
+  if (current !== null && quotes.includes(current)) {
+    return current;
   }
-  return quotes[hash % quotes.length];
-};
-
-/**
- * The next timed calendar event that has not ended yet (a running event counts,
- * so the card doesn't vanish the minute it starts). All-day events are skipped:
- * they have no start time to count down to.
- */
-export const getNextCalendarEvent = (
-  entries: ScheduleCalendarMapEntry[],
-  now: number,
-): ScheduleFromCalendarEvent | null => {
-  let next: ScheduleFromCalendarEvent | null = null;
-  for (const entry of entries) {
-    for (const ev of entry.items) {
-      if (isAllDayCalendarEvent(ev) || ev.start + ev.duration <= now) {
-        continue;
-      }
-      if (!next || ev.start < next.start) {
-        next = ev;
-      }
-    }
-  }
-  return next;
+  const candidates = quotes.length > 1 ? quotes.filter((q) => q !== last) : quotes;
+  const pool = candidates.length ? candidates : quotes;
+  const idx = Math.min(pool.length - 1, Math.floor(random() * pool.length));
+  return pool[idx];
 };

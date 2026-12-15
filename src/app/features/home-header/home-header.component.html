@@ -8,27 +8,5 @@
     @if (quote()) {
       <p class="quote">{{ quote() }}</p>
     }
-
-    <div class="date-and-event">
-      <div class="date-block">
-        <span class="weekday">{{ weekday() }}</span>
-        <span class="day">{{ dayOfMonth() }}</span>
-        <span class="month">{{ month() }}</span>
-      </div>
-
-      <div class="next-event">
-        @if (nextEvent(); as ev) {
-          <div class="label">{{ T.HOME_HEADER.NEXT_EVENT | translate }}</div>
-          <div class="event-row">
-            <planner-calendar-event
-              [calendarEvent]="ev"
-              [showStartTime]="true"
-            ></planner-calendar-event>
-          </div>
-        } @else {
-          <div class="no-event">{{ T.HOME_HEADER.NO_UPCOMING_EVENT | translate }}</div>
-        }
-      </div>
-    </div>
   </section>
 }

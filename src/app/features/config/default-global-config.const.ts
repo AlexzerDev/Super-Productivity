@@ -58,6 +58,7 @@ export const DEFAULT_GLOBAL_CONFIG: GlobalConfigState = {
     isShowHomeHeader: true,
     homeGreetingName: '',
     homeQuotes: 'Run your day or your day will run you',
+    appFontFamily: '',
     isShowDueTaskBadge: false,
     isCheckForUpdates: true,
     isTrayShowCurrentCountdown: true,

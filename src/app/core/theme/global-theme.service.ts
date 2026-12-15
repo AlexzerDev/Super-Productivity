@@ -30,6 +30,7 @@ import { ChromeExtensionInterfaceService } from '../chrome-extension-interface/c
 
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports -- grandfathered layer-boundary debt
 import { GlobalConfigService } from '../../features/config/global-config.service';
+import { buildCustomFontStack } from './custom-font.util';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports -- grandfathered layer-boundary debt
 import { WorkContextThemeCfg } from '../../features/work-context/work-context.model';
 // eslint-disable-next-line @typescript-eslint/no-restricted-imports -- grandfathered layer-boundary debt
@@ -570,6 +571,20 @@ export class GlobalThemeService {
         this.document.body.classList.add(BodyClass.isVerticalActionBar);
       } else {
         this.document.body.classList.remove(BodyClass.isVerticalActionBar);
+      }
+    });
+
+    // Custom app font: sets the stack as a CSS variable and flags the root so
+    // the global rule in styles/page.scss applies it to the whole UI.
+    effect(() => {
+      const stack = buildCustomFontStack(this._globalConfigService.misc()?.appFontFamily);
+      const root = this.document.documentElement;
+      if (stack) {
+        root.style.setProperty('--font-custom-stack', stack);
+        root.classList.add('has-custom-font');
+      } else {
+        root.style.removeProperty('--font-custom-stack');
+        root.classList.remove('has-custom-font');
       }
     });
 

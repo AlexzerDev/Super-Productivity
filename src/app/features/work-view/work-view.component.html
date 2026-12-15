@@ -11,6 +11,11 @@
       cdkScrollable
     >
       @if (!pluginEmbedId()) {
+        @if (isOnTodayList()) {
+          <div class="task-list-wrapper home-header-wrapper">
+            <home-header></home-header>
+          </div>
+        }
         <header class="work-view-header task-list-wrapper">
           @if (estimateRemainingToday() || workingToday()) {
             <div

@@ -21,6 +21,28 @@ export const MISC_SETTINGS_FORM_CFG: ConfigFormSection<MiscConfig> = {
       type: 'checkbox',
       templateOptions: { label: T.GCF.MISC.IS_HIDE_NAV_TASK_COUNT },
     },
+    {
+      key: 'isShowHomeHeader',
+      type: 'checkbox',
+      defaultValue: true,
+      templateOptions: { label: T.GCF.MISC.IS_SHOW_HOME_HEADER },
+    },
+    {
+      key: 'homeGreetingName',
+      type: 'input',
+      hideExpression: (m: MiscConfig) => m.isShowHomeHeader === false,
+      templateOptions: { label: T.GCF.MISC.HOME_GREETING_NAME },
+    },
+    {
+      key: 'homeQuotes',
+      type: 'textarea',
+      hideExpression: (m: MiscConfig) => m.isShowHomeHeader === false,
+      templateOptions: {
+        rows: 4,
+        label: T.GCF.MISC.HOME_QUOTES,
+        description: T.GCF.MISC.HOME_QUOTES_HINT,
+      },
+    },
     ...(IS_ELECTRON
       ? ([
           {

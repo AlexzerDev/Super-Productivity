@@ -3003,7 +3003,11 @@
       "IS_DARK_MODE": "Dark Mode",
       "IS_DISABLE_ANIMATIONS": "Disable all animations",
       "IS_DISABLE_CELEBRATION": "Disable celebration in daily summary",
+      "HOME_GREETING_NAME": "Name for the greeting",
+      "HOME_QUOTES": "Quotes",
+      "HOME_QUOTES_HINT": "One quote per line. One of them is shown each day.",
       "IS_HIDE_NAV_TASK_COUNT": "Hide task count badges in the sidebar",
+      "IS_SHOW_HOME_HEADER": "Show greeting, quote, date and next event on the Today page",
       "IS_LOCAL_REST_API_ENABLED": "Enable local REST API (desktop only)",
       "IS_LOCAL_REST_API_ENABLED_HINT": "Allows local scripts to control the running app via http://127.0.0.1:3876. Requests require the access token shown below; keep it private and regenerate it if it may have been exposed. Any application running as you on this computer can read the token and modify your tasks. This setting applies to this computer only and is not synced.",
       "LOCAL_REST_API_TOKEN": "Access Token",
@@ -3225,6 +3229,14 @@
     },
     "LEGEND_LESS": "Less",
     "LEGEND_MORE": "More"
+  },
+  "HOME_HEADER": {
+    "GREETING_AFTERNOON": "Good Afternoon",
+    "GREETING_EVENING": "Good Evening",
+    "GREETING_MORNING": "Good Morning",
+    "GREETING_NIGHT": "Good Night",
+    "NEXT_EVENT": "Next event",
+    "NO_UPCOMING_EVENT": "No upcoming events"
   },
   "MH": {
     "ADD_NEW_TASK": "Add new Task",

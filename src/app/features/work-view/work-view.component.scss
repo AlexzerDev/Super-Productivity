@@ -28,6 +28,12 @@ h2 {
   }
 }
 
+// The shared task column wrapper reserves bottom space for the task list;
+// the greeting sits above it and does not need that.
+.home-header-wrapper {
+  padding-bottom: 0;
+}
+
 .work-view-header {
   // Share the task column's responsive width and horizontal gutters.
   padding-top: var(--s);

@@ -30,6 +30,12 @@ export type MiscConfig = Readonly<{
   isMinimizeToTray: boolean;
   /** Optional for compatibility with settings saved before this option existed. */
   isHideNavTaskCount?: boolean;
+  /** Greeting, quote, date and next event at the top of the Today view. Missing means on. */
+  isShowHomeHeader?: boolean;
+  /** Name shown in the greeting ("Good Morning, <name>"). */
+  homeGreetingName?: string;
+  /** Quotes for the home header, one per line; one is picked per day. */
+  homeQuotes?: string;
   /** Desktop only; absent in older persisted settings, defaults to off. */
   isShowDueTaskBadge?: boolean;
   // Legacy: the local REST API switch is device-local now (Electron main's

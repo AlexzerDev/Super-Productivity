@@ -117,6 +117,7 @@ import { Store } from '@ngrx/store';
 import { TaskSharedActions } from '../../root-store/meta/task-shared.actions';
 import { TODAY_TAG } from '../tag/tag.const';
 import { getEmptyStateHint } from './get-empty-state-hint';
+import { HomeHeaderComponent } from '../home-header/home-header.component';
 import { LS } from '../../core/persistence/storage-keys.const';
 import { FinishDayBtnComponent } from './finish-day-btn/finish-day-btn.component';
 import { ScheduledDateGroupPipe } from '../../ui/pipes/scheduled-date-group.pipe';
@@ -186,6 +187,7 @@ const INITIAL_CUSTOMIZED_UNDONE_TASKS: CustomizedUndoneTasks = { list: [] };
     PlainspaceClaimPoolComponent,
     CompactSegmentedControlComponent,
     PlannerCalendarEventComponent,
+    HomeHeaderComponent,
     AddTaskBarComponent,
     AddSubtaskInputComponent,
   ],

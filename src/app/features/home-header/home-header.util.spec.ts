@@ -1,4 +1,9 @@
-import { chooseSessionQuote, getGreetingPeriod, parseQuotes } from './home-header.util';
+import {
+  chooseSessionQuote,
+  getGreetingPeriod,
+  isQuoteExpired,
+  parseQuotes,
+} from './home-header.util';
 
 describe('home-header util', () => {
   describe('getGreetingPeriod()', () => {
@@ -56,6 +61,30 @@ describe('home-header util', () => {
 
     it('repeats the only quote', () => {
       expect(chooseSessionQuote(['only'], null, 'only', () => 0.5)).toBe('only');
+    });
+  });
+
+  describe('isQuoteExpired()', () => {
+    const MIN = 60 * 1000;
+
+    it('expires once the interval has passed', () => {
+      expect(isQuoteExpired(0, 59 * MIN, 60)).toBeFalse();
+      expect(isQuoteExpired(0, 60 * MIN, 60)).toBeTrue();
+      expect(isQuoteExpired(0, 15 * MIN, 15)).toBeTrue();
+    });
+
+    it('never expires with "only when the app starts" (0)', () => {
+      expect(isQuoteExpired(0, 1000 * 60 * MIN, 0)).toBeFalse();
+    });
+
+    it('defaults to one hour when unset', () => {
+      expect(isQuoteExpired(0, 59 * MIN, undefined)).toBeFalse();
+      expect(isQuoteExpired(0, 60 * MIN, undefined)).toBeTrue();
+    });
+
+    it('ignores invalid values', () => {
+      expect(isQuoteExpired(0, 1000 * MIN, -5)).toBeFalse();
+      expect(isQuoteExpired(0, 1000 * MIN, Number.NaN)).toBeFalse();
     });
   });
 });

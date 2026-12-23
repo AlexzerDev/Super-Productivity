@@ -214,6 +214,73 @@ body {
       );
   }
 
+  // Today page gradient: two colored glows over the normal background. The
+  // class and variables are set by <home-header> only while the Today view is
+  // open (colors/intensity come from Settings → Misc).
+  &.hasHomeGradient.isDarkTheme:before {
+    display: block;
+    opacity: 1;
+    background:
+      radial-gradient(
+        ellipse 90% 70% at 8% -10%,
+        color-mix(in srgb, var(--home-gradient-1) var(--home-gradient-1-pct), transparent)
+          0%,
+        transparent 62%
+      ),
+      radial-gradient(
+        ellipse 80% 70% at 100% 0%,
+        color-mix(in srgb, var(--home-gradient-2) var(--home-gradient-2-pct), transparent)
+          0%,
+        transparent 60%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(
+            in srgb,
+            var(--home-gradient-1) var(--home-gradient-wash-pct),
+            transparent
+          )
+          0%,
+        transparent 75%
+      );
+  }
+
+  &.hasHomeGradient.isLightTheme:before {
+    display: block;
+    opacity: 1;
+    background:
+      radial-gradient(
+        ellipse 100% 75% at 8% -10%,
+        color-mix(
+            in srgb,
+            var(--home-gradient-1) var(--home-gradient-1-pct-light),
+            transparent
+          )
+          0%,
+        transparent 65%
+      ),
+      radial-gradient(
+        ellipse 80% 70% at 100% 0%,
+        color-mix(
+            in srgb,
+            var(--home-gradient-2) var(--home-gradient-2-pct-light),
+            transparent
+          )
+          0%,
+        transparent 62%
+      ),
+      linear-gradient(
+        180deg,
+        color-mix(
+            in srgb,
+            var(--home-gradient-1) var(--home-gradient-wash-pct-light),
+            transparent
+          )
+          0%,
+        transparent 75%
+      );
+  }
+
   // also hide material dialogs while import is in progress
   &.isDataImportInProgress {
     .cdk-overlay-container {

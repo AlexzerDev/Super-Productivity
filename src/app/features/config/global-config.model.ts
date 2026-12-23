@@ -36,6 +36,15 @@ export type MiscConfig = Readonly<{
   homeGreetingName?: string;
   /** Quotes for the home header, one per line; one is picked per day. */
   homeQuotes?: string;
+  /** Minutes until the quote changes; 0 = only when the app starts. Missing means 60. */
+  homeQuoteIntervalMinutes?: number;
+  /** Gradient backdrop on the Today page. Missing means on. */
+  isShowHomeGradient?: boolean;
+  /** Hex colors of the two gradient glows. */
+  homeGradientColor1?: string;
+  homeGradientColor2?: string;
+  /** 0–100, how strong the gradient is. */
+  homeGradientIntensity?: number;
   /** Font family for the whole app (font names, comma separated). Empty means default. */
   appFontFamily?: string;
   /** Desktop only; absent in older persisted settings, defaults to off. */

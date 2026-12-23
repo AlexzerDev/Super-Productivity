@@ -51,6 +51,52 @@ export const MISC_SETTINGS_FORM_CFG: ConfigFormSection<MiscConfig> = {
         description: T.GCF.MISC.HOME_QUOTES_HINT,
       },
     },
+    {
+      key: 'homeQuoteIntervalMinutes',
+      type: 'select',
+      defaultValue: 60,
+      hideExpression: (m: MiscConfig) => m.isShowHomeHeader === false,
+      templateOptions: {
+        label: T.GCF.MISC.HOME_QUOTE_INTERVAL,
+        options: [
+          { label: T.GCF.MISC.HOME_QUOTE_INTERVAL_START, value: 0 },
+          { label: T.GCF.MISC.HOME_QUOTE_INTERVAL_15M, value: 15 },
+          { label: T.GCF.MISC.HOME_QUOTE_INTERVAL_30M, value: 30 },
+          { label: T.GCF.MISC.HOME_QUOTE_INTERVAL_1H, value: 60 },
+          { label: T.GCF.MISC.HOME_QUOTE_INTERVAL_2H, value: 120 },
+          { label: T.GCF.MISC.HOME_QUOTE_INTERVAL_4H, value: 240 },
+        ],
+      },
+    },
+    {
+      key: 'isShowHomeGradient',
+      type: 'checkbox',
+      defaultValue: true,
+      templateOptions: { label: T.GCF.MISC.IS_SHOW_HOME_GRADIENT },
+    },
+    {
+      key: 'homeGradientColor1',
+      type: 'color',
+      hideExpression: (m: MiscConfig) => m.isShowHomeGradient === false,
+      templateOptions: { label: T.GCF.MISC.HOME_GRADIENT_COLOR_1 },
+    },
+    {
+      key: 'homeGradientColor2',
+      type: 'color',
+      hideExpression: (m: MiscConfig) => m.isShowHomeGradient === false,
+      templateOptions: { label: T.GCF.MISC.HOME_GRADIENT_COLOR_2 },
+    },
+    {
+      key: 'homeGradientIntensity',
+      type: 'slider',
+      hideExpression: (m: MiscConfig) => m.isShowHomeGradient === false,
+      templateOptions: {
+        type: 'number',
+        min: 0,
+        max: 100,
+        label: T.GCF.MISC.HOME_GRADIENT_INTENSITY,
+      },
+    },
     ...(IS_ELECTRON
       ? ([
           {

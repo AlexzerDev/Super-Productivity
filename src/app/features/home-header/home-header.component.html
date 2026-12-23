@@ -1,9 +1,7 @@
 @if (isShow()) {
   <section class="home-header">
     <h1 class="greeting">
-      {{ greetingKey() | translate }}@if (name()) {
-        , {{ name() }}
-      }<span class="dot">.</span>
+      {{ greetingKey() | translate }}@if (name()) {, {{ name() }}}<span class="dot">.</span>
     </h1>
     @if (quote()) {
       <p class="quote">{{ quote() }}</p>

@@ -45,3 +45,19 @@ export const chooseSessionQuote = (
   const idx = Math.min(pool.length - 1, Math.floor(random() * pool.length));
   return pool[idx];
 };
+
+/** Quote rotation choices in minutes; `0` means "only when the app starts". */
+export const DEFAULT_QUOTE_INTERVAL_MINUTES = 60;
+
+/** True when a quote shown since `sinceMs` should be swapped for a new one. */
+export const isQuoteExpired = (
+  sinceMs: number,
+  nowMs: number,
+  intervalMinutes: number | null | undefined,
+): boolean => {
+  const minutes = Number(intervalMinutes ?? DEFAULT_QUOTE_INTERVAL_MINUTES);
+  if (!Number.isFinite(minutes) || minutes <= 0) {
+    return false;
+  }
+  return nowMs - sinceMs >= minutes * 60 * 1000;
+};
